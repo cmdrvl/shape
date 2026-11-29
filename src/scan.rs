@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
+use cmdrvl_core::exact_decimal::ExactDecimal;
 use csv::ByteRecord;
 
 use crate::csv::dialect::Dialect;
@@ -282,10 +283,16 @@ pub fn parses_as_numeric(value: &[u8]) -> bool {
         return false;
     }
 
-    normalized
-        .parse::<f64>()
-        .map(|v| v.is_finite())
-        .unwrap_or(false)
+    if normalized.starts_with('.') {
+        normalized.insert(0, '0');
+    } else if normalized.starts_with("-.") {
+        normalized.insert(1, '0');
+    }
+    if normalized.ends_with('.') {
+        normalized.push('0');
+    }
+
+    ExactDecimal::parse(&normalized).is_ok()
 }
 
 fn eq_ascii_case_insensitive(left: &[u8], right: &[u8]) -> bool {
@@ -410,6 +417,9 @@ mod tests {
             "123",
             "-123.45",
             "1e6",
+            "1e400",
+            "1e-400",
+            "1e1024",
             "$1,234.56",
             "-$1,234.56",
             "(123.45)",
@@ -428,7 +438,8 @@ mod tests {
     #[test]
     fn rejects_malformed_numeric_forms() {
         for value in [
-            "12-3", "1,23", "1,23,456", "1,234,56", "abc", "1e", "1e-", "1..2", "$.50", "($123)-",
+            "12-3", "1,23", "1,23,456", "1,234,56", "abc", "1e", "1e-", "1e1025", "1..2", "$.50",
+            "($123)-",
         ] {
             assert!(
                 !parses_as_numeric(value.as_bytes()),

@@ -18,11 +18,11 @@ path = "src/main.rs"
 blake3 = "1"
 clap = { version = "4", features = ["derive"], optional = true }
 csv = "1"
-# Pinned by exact rev. default-features = false: core's default turns on serde_json/float_roundtrip,
-# which would change how this crate parses floats.
-cmdrvl-core = { git = "https://github.com/cmdrvl/core", rev = "9cdf14a55f33fd8f426cbeb54fca478885239e7c", default-features = false }
+# Pinned by exact rev. default-features = false: input decimal tokens use core's bounded exact
+# parser rather than serde_json/float_roundtrip semantics.
+cmdrvl-core = { git = "https://github.com/cmdrvl/core", rev = "b586ad3", default-features = false }
 # JSONL / Parquet / XLSX inputs (CSV and TSV keep shape's own reader and dialect detection). Pinned by commit.
-cmdrvl-tabular = { git = "https://github.com/cmdrvl/tabular", rev = "e83afb0ebe848a58c888cf619b105cbad19852e6", default-features = false, optional = true }
+cmdrvl-tabular = { git = "https://github.com/cmdrvl/tabular", rev = "f189e2d", default-features = false, optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 

@@ -375,6 +375,12 @@ shape inputs/old.csv inputs/new.csv --key loan_id --json --no-witness
 
 shape reads CSV and TSV with its own dialect detection (below), and JSONL, Parquet and XLSX/XLS through the shared [`cmdrvl-tabular`](https://github.com/cmdrvl/tabular) reader, chosen by extension (`.jsonl`/`.ndjson`, `.parquet`, `.xlsx`/`.xlsm`/`.xls`). Any pairing works, including cross-format (`old.xlsx` vs `new.parquet`). A non-CSV input is rendered to comma-separated CSV in memory and goes through the unchanged four checks, so the same data in any container gives the same verdict and checks (golden tests in `tests/formats.rs`: all 25 pairings, COMPATIBLE and INCOMPATIBLE).
 
+JSONL number tokens are parsed from their original text with the shared bounded exact-decimal
+type, never through `f64`. Equal spellings such as `1`, `1.0` and `1e0` therefore remain the same
+key, while distinct high-precision keys do not collapse. The exact normalized cell text is what
+the capsule's rendered CSV stores. JSONL numbers outside the shared parser's bounds are refused
+with the tabular input-format envelope rather than rounded or silently treated as another value.
+
 ### Filesystem-free library API
 
 The `shape::api` module exposes `evaluate_bytes` and `evaluate_tables` for browser and embedded

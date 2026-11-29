@@ -345,14 +345,20 @@ Blank records (every field empty after ASCII-trim) are skipped before counting, 
 
 ### Numeric detection
 
-For type consistency checking, shape uses the same numeric detection as rvl:
+For type consistency checking, shape uses the same surface grammar as rvl, but validates the
+normalized token with `cmdrvl_core::exact_decimal::ExactDecimal`, not a binary floating-point
+parse. This keeps CSV values such as `1e400`, `1e-400` and `9007199254740992.1` on the verdict
+path without rounding or collapsing distinct values. The parser is bounded; a token outside the
+core's token, exponent, scale or significant-digit limits is not silently converted to `f64`.
+For JSONL, the pinned `cmdrvl-tabular` reader parses the original JSON number token through the
+same core type and maps a bound violation to its typed input refusal.
 - Plain: `123`, `-123.45`, `1e6`
 - Thousands separators: `1,234`, `-1,234,567.89`
 - Currency prefix: `$123.45`, `-$1,234.56`
 - Accounting parentheses: `(123.45)` → negative
 - Missing tokens (case-insensitive): empty, `-`, `NA`, `N/A`, `NULL`, `NAN`, `NONE`
 
-A column is numeric if every non-missing value parses as a finite number.
+A column is numeric if every non-missing value passes the bounded exact-decimal parser.
 
 ---
 
@@ -447,7 +453,11 @@ All domain outcomes emit exactly one JSON object on stdout. Every field is alway
 
 ### JSON float precision
 
-All f64 values (`overlap_ratio`, `coverage`) are emitted at full precision (serde default — enough digits to roundtrip the f64). No rounding. The examples below use simplified values for readability; actual output will show full precision (e.g., `0.8823529411764706` not `0.88`).
+The derived ratio values (`overlap_ratio`, `coverage`) remain `f64` for the existing `shape.v0`
+wire contract and are emitted at full precision (serde default — enough digits to roundtrip the
+f64). Input cell text and type/key verdicts do not use those binary-float values. The examples
+below use simplified values for readability; actual output will show full precision (e.g.,
+`0.8823529411764706` not `0.88`).
 
 ### File paths in output
 
@@ -1271,7 +1281,9 @@ The following logic should match rvl exactly (read rvl's implementation and repl
 
 ### `parses_as_numeric()` — classification only
 
-shape uses the same numeric grammar as rvl (see `rvl/src/numeric/parse.rs`) but only needs a `bool` answer. This is simpler and faster than rvl's `parse_numeric()` which returns `Option<f64>`:
+shape uses the same surface grammar as rvl (see `rvl/src/numeric/parse.rs`) but only needs a
+`bool` answer. It validates the normalized token with the bounded exact-decimal parser; it does
+not return or compute an `f64` value:
 
 ```rust
 fn parses_as_numeric(value: &[u8]) -> bool {
@@ -1282,7 +1294,7 @@ fn parses_as_numeric(value: &[u8]) -> bool {
     // - Accounting parens: (123.45)
     //
     // Returns true if the value matches any of these patterns.
-    // Does NOT need to compute the actual f64 value.
+    // Does not compute a binary floating-point value.
     // Missing tokens are handled by the caller (is_missing check happens first).
 }
 ```
