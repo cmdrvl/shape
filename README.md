@@ -18,7 +18,7 @@ brew install cmdrvl/tap/shape
 
 </div>
 
-> **Try `shape` offline in your browser:** Walk through the interactive 4-step demo and copy-ready Claude Artifact prompt at **[cmdrvl.com/tools/shape/](https://cmdrvl.com/tools/shape/)** (zero uploads, works offline) · Browse all 15 interactive CLI demos at **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)**.
+> **Try `shape` offline in your browser:** Walk through the interactive 4-step demo and copy-ready Claude Artifact prompt at **[cmdrvl.com/tools/shape/](https://cmdrvl.com/tools/shape/)** (zero uploads, works offline) · Browse all 17 interactive CLI demos at **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)**.
 
 ---
 
@@ -812,8 +812,10 @@ cargo test
 - **`lock`** ([demo](https://cmdrvl.com/tools/lock/) · [GitHub](https://github.com/cmdrvl/lock)) — pin artifact hashes, fingerprints, and tool versions into a self-hashed lockfile
 - **`pack`** ([demo](https://cmdrvl.com/tools/pack/) · [GitHub](https://github.com/cmdrvl/pack)) — seal locks, reports, and profiles into an offline-verifiable evidence pack
 
-Browse all 15 interactive CLI demos at **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)**, embed browser verification with **[`@cmdrvl/web`](https://github.com/cmdrvl/web)**, or inspect the full open-source suite at **[github.com/cmdrvl](https://github.com/cmdrvl)**.
+**Pairing with hosted data & MCPs:** `shape` gates local tabular files before diffing. When pulling public or warehouse tables into a comparison, pair it with [**Reveal MCP**](https://cmdrvl.com/tools/reveal/) (keyed catalog and table-grain discovery) and [**Data MCP**](https://cmdrvl.com/tools/data/) (keyed guarded read-only SQL), or check supported CMBS loan claims directly with free [**Receipts MCP**](https://cmdrvl.com/tools/receipts/).
+
+Browse all 17 interactive CLI demos at **[cmdrvl.com/tools/](https://cmdrvl.com/tools/)**, embed browser verification with **[`@cmdrvl/web`](https://github.com/cmdrvl/web)**, or inspect the full open-source suite at **[github.com/cmdrvl](https://github.com/cmdrvl)**.
 
 ---
 
-*`shape` is part of the open-source toolchain from the [CMD+RVL](https://cmdrvl.com) lineage and AI enablement practice. MIT-licensed. Contributions welcome from any practice or stack.*
+*`shape` is part of the open-source toolchain from [CMD+RVL](https://cmdrvl.com) ([CLI demos](https://cmdrvl.com/tools/) · [MCP servers](https://cmdrvl.com/mcp-servers/) · [workshops & engagements](https://cmdrvl.com/packages/)). MIT-licensed. Contributions welcome from any practice or stack.*
